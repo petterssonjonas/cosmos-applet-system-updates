@@ -220,15 +220,20 @@ impl cosmic::Application for AppModel {
         .padding([0, horizontal])
         .width(Length::Shrink)
         .class(cosmic::theme::Button::AppletIcon);
-        applet
-            .autosize_window(applet.applet_tooltip(
-                button,
-                self.summary(),
-                self.popup.is_some(),
-                Message::Surface,
-                self.core.main_window_id(),
-            ))
-            .into()
+        let autosize = applet.autosize_window(applet.applet_tooltip(
+            button,
+            self.summary(),
+            self.popup.is_some(),
+            Message::Surface,
+            self.core.main_window_id(),
+        ));
+        // Desktop configure_bounds is available space, not a fixed panel allocation.
+        match &applet.panel_type {
+            cosmic::applet::PanelType::Other(name) if name.is_empty() => {
+                autosize.limits(Limits::NONE).into()
+            }
+            _ => autosize.into(),
+        }
     }
 
     fn view_window(&self, _: Id) -> Element<'_, Message> {
